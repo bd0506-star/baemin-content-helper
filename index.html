@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>배민외식업광장 콘텐츠 검수 & 제목 추천 봇</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Apple SD Gothic Neo', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #6B5D4F 0%, #8B7355 100%); color: white; padding: 30px; text-align: center; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+        .content { padding: 30px; }
+        .section { margin-bottom: 30px; }
+        .section-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #333; display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: ''; width: 4px; height: 20px; background: #6B5D4F; border-radius: 2px; }
+        textarea { width: 100%; min-height: 200px; padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px; font-family: inherit; resize: vertical; transition: border-color 0.3s; }
+        textarea:focus { outline: none; border-color: #6B5D4F; }
+        .options-grid { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+        .option-group { background: #f8f9fa; padding: 15px; border-radius: 10px; flex: 1; min-width: 180px; }
+        .option-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 8px; }
+        select, input[type="text"] { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; font-family: inherit; }
+        select:focus, input[type="text"]:focus { outline: none; border-color: #6B5D4F; }
+        .button-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        button { padding: 15px 30px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-family: inherit; }
+        .btn-primary { background: linear-gradient(135deg, #6B5D4F 0%, #8B7355 100%); color: white; flex: 1; min-width: 200px; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(107, 93, 79, 0.4); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-secondary:hover { background: #5a6268; }
+        .btn-small { padding: 10px 20px; font-size: 14px; }
+        .results { margin-top: 30px; display: none; }
+        .results.show { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .result-card { background: #f8f9fa; border-radius: 15px; padding: 25px; margin-bottom: 20px; border-left: 5px solid #6B5D4F; }
+        .result-card h3 { color: #333; margin-bottom: 15px; font-size: 18px; }
+        .feedback-item { background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #ffc107; }
+        .feedback-item.error { border-left-color: #dc3545; }
+        .feedback-item.success { border-left-color: #28a745; }
+        .title-option { background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.3s; }
+        .title-option:hover { border-color: #6B5D4F; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .title-option h4 { color: #6B5D4F; font-size: 20px; margin-bottom: 8px; }
+        .title-option p { color: #666; font-size: 16px; }
+        .loading { text-align: center; padding: 40px; display: none; }
+        .loading.show { display: block; }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #6B5D4F; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .info-box { background: #e7f3ff; border-left: 4px solid #2196F3; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .info-box p { color: #0d47a1; font-size: 14px; line-height: 1.6; }
+        .category-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 15px; }
+        .category-option { background: white; border: 2px solid #e0e0e0; padding: 20px; border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .category-option:hover { border-color: #6B5D4F; box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+        .category-option.active { background: linear-gradient(135deg, #6B5D4F 0%, #8B7355 100%); color: white; border-color: #6B5D4F; }
+        .category-option .icon { font-size: 32px; margin-bottom: 10px; }
+        .category-option .name { font-weight: 600; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ 배민외식업광장 콘텐츠 검수 & 제목 추천 봇</h1>
+            <p>배외광 콘텐츠를 검수하고, 최적의 제목을 추천해드릴게요!</p>
+        </div>
+        <div class="content">
+            <div class="info-box">
+                <p>💡 <strong>사용 방법:</strong> 카테고리를 선택하고, CMS에서 작성한 HTML을 붙여 넣은 후 옵션을 선택하고 [시작!] 버튼을 클릭하세요.</p>
+                <p style="margin-top: 8px;">📏 <strong>제목 글자수 제한:</strong> 대제목 25자 이내 / 소제목 30자 이내 (공백 포함)</p>
+            </div>
+
+            <div class="section">
+                <div class="section-title">1. HTML 콘텐츠 입력</div>
+                <textarea id="contentInput" placeholder="CMS에서 복사한 HTML 콘텐츠를 여기에 붙여넣으세요..."></textarea>
+            </div>
+
+            <div class="section">
+                <div class="section-title">2. 카테고리 선택</div>
+                <div class="category-selector">
+                    <div class="category-option active" onclick="selectCategory('장사노하우', this)"><div class="icon">💡</div><div class="name">장사노하우</div></div>
+                    <div class="category-option" onclick="selectCategory('배민가이드', this)"><div class="icon">📘</div><div class="name">배민가이드</div></div>
+                    <div class="category-option" onclick="selectCategory('공지사항', this)"><div class="icon">📢</div><div class="name">공지사항</div></div>
+                    <div class="category-option" onclick="selectCategory('이벤트 혜택', this)"><div class="icon">🎁</div><div class="name">이벤트 혜택</div></div>
+                    <div class="category-option" onclick="selectCategory('참여광장', this)"><div class="icon">🗳️</div><div class="name">참여광장</div></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">3. 옵션 선택</div>
+                <div class="options-grid">
+                    <div class="option-group"><label for="tone">희망 어투</label><select id="tone"><option value="친근한">친근한 (반말체)</option><option value="정중한" selected>정중한 (존댓말)</option><option value="전문적인">전문적인 (격식체)</option><option value="유머러스한">유머러스한</option></select></div>
+                    <div class="option-group"><label for="mustInclude">필수 포함 단어</label><input type="text" id="mustInclude" placeholder="예: 배달, 매출, 팁"></div>
+                    <div class="option-group"><label for="mustExclude">필수 제외 단어</label><input type="text" id="mustExclude" placeholder="예: 배민, 쿠팡"></div>
+                    <div class="option-group"><label for="targetIndustry">주요 독자 - 업종</label><select id="targetIndustry"><option value="전체" selected>전체</option><option value="한식">한식</option><option value="중식">중식</option><option value="일식">일식</option><option value="양식">양식</option><option value="카페/디저트">카페/디저트</option><option value="패스트푸드">패스트푸드</option><option value="분식">분식</option><option value="기타">기타</option></select></div>
+                </div>
+                <div style="margin-top: 15px;"><label for="targetDetail" style="display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 8px;">추가로 반영되길 희망하는 사항이 있다면 적어 주세요.</label><input type="text" id="targetDetail" placeholder="예: 매출 고민이 있는 사장님의 마음을 사로잡는 제목 등" style="width: 100%;"></div>
+            </div>
+
+            <div class="button-group"><button class="btn-primary" id="startBtn" onclick="startAnalysis()">🚀 시작!</button></div>
+
+            <div class="loading" id="loading"><div class="spinner"></div><p>AI가 콘텐츠를 분석하고 있습니다...</p></div>
+
+            <div class="results" id="results">
+                <div class="result-card"><h3>📝 콘텐츠 한 줄 요약</h3><div id="oneLinerSummary"></div></div>
+                <div class="result-card"><h3>📋 콘텐츠 검수 결과</h3><div id="feedbackList"></div></div>
+                <div class="result-card"><h3>✨ 제목 추천</h3><div id="titlesList"></div><div class="button-group" style="margin-top: 20px;"><button class="btn-secondary btn-small" onclick="regenerateTitles()">🔄 다시 추천해주세요</button></div></div>
+                <div class="result-card"><h3>🎨 추천 썸네일 이미지 생성 프롬프트 제안</h3><div id="thumbnailImage"></div></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let currentContent = '', currentOptions = {}, selectedCategory = '장사노하우';
+        
+        // API 엔드포인트 (Vercel 배포 후 자동으로 설정됨)
+        const API_ENDPOINT = '/api/analyze';
+        
+        function selectCategory(c, e) { 
+            selectedCategory = c; 
+            document.querySelectorAll('.category-option').forEach(o => o.classList.remove('active')); 
+            e.classList.add('active'); 
+        }
+        
+        async function startAnalysis() {
+            const content = document.getElementById('contentInput').value.trim();
+            if (!content) { 
+                alert('콘텐츠를 입력해주세요!'); 
+                return; 
+            }
+            
+            const options = { 
+                category: selectedCategory, 
+                tone: document.getElementById('tone').value, 
+                mustInclude: document.getElementById('mustInclude').value, 
+                mustExclude: document.getElementById('mustExclude').value, 
+                targetIndustry: document.getElementById('targetIndustry').value, 
+                targetDetail: document.getElementById('targetDetail').value 
+            };
+            
+            currentContent = content; 
+            currentOptions = options;
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('loading').classList.add('show'); 
+            document.getElementById('results').classList.remove('show');
+            
+            await performAnalysis(content, options);
+        }
+        
+        async function performAnalysis(content, options) {
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        content: content,
+                        options: options,
+                        action: 'analyze'
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'API 요청 실패');
+                }
+                
+                const result = await response.json();
+                displayResults(result);
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ 분석 중 오류가 발생했습니다.\n\n' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+        
+        function displayResults(result) {
+            document.getElementById('oneLinerSummary').innerHTML = `<div style="background: #fff; padding: 25px; border-radius: 10px; border-left: 4px solid #6B5D4F;"><p style="font-size: 16px; line-height: 1.8; color: #333;" id="oneLinerText">"${result.oneLiner}"</p><div style="margin-top: 15px; text-align: center;"><button class="btn-secondary btn-small" onclick="regenerateOneLiner()">🔄 다시 요약해 주세요</button></div></div>`;
+            
+            const successFeedback = result.feedback.filter(item => item.type === 'success');
+            const errorFeedback = result.feedback.filter(item => item.type === 'error');
+            document.getElementById('feedbackList').innerHTML = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;"><div><h4 style="color: #28a745; margin-bottom: 15px; font-size: 16px;">✅ 체크 (양호)</h4>${successFeedback.length > 0 ? successFeedback.map(item => `<div class="feedback-item success">✅ ${item.message}</div>`).join('') : '<p style="color: #999;">문제없음</p>'}</div><div><h4 style="color: #dc3545; margin-bottom: 15px; font-size: 16px;">❗ 수정 권고</h4>${errorFeedback.length > 0 ? errorFeedback.map(item => `<div class="feedback-item error">❗ ${item.message}</div>`).join('') : '<p style="color: #999;">문제없음</p>'}</div></div>`;
+            
+            document.getElementById('titlesList').innerHTML = result.titles.map(title => `<div class="title-option"><h4>${title.main} <span style="color: #999; font-size: 14px; font-weight: normal;">(${title.main.length}자)</span></h4><p>${title.sub} <span style="color: #999; font-size: 12px;">(${title.sub.length}자)</span></p><p style="color: #999; font-size: 13px; margin-top: 10px;">💡 ${title.reason}</p></div>`).join('');
+            
+            document.getElementById('thumbnailImage').innerHTML = `<div style="background: #f8f9fa; padding: 20px; border-radius: 10px;"><div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #6B5D4F;"><h4 style="color: #6B5D4F; margin-bottom: 12px; font-size: 15px;">📝 생성 프롬프트</h4><p style="color: #333; line-height: 1.8;">${result.thumbnailPrompt}</p></div><div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-top: 20px;"><a href="https://www.midjourney.com" target="_blank" style="display: block; padding: 15px; background: linear-gradient(135deg, #FF6B6B, #FF8E53); color: white; text-decoration: none; border-radius: 8px; text-align: center; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'"><div style="font-size: 24px; margin-bottom: 8px;">🎨</div><div style="font-weight: 600; margin-bottom: 4px;">Midjourney</div><div style="font-size: 12px; opacity: 0.9;">고퀄리티 아트</div></a><a href="https://openai.com/dall-e" target="_blank" style="display: block; padding: 15px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-decoration: none; border-radius: 8px; text-align: center; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'"><div style="font-size: 24px; margin-bottom: 8px;">🤖</div><div style="font-weight: 600; margin-bottom: 4px;">DALL-E</div><div style="font-size: 12px; opacity: 0.9;">OpenAI</div></a><a href="https://www.canva.com" target="_blank" style="display: block; padding: 15px; background: linear-gradient(135deg, #00C4CC, #7C2AE8); color: white; text-decoration: none; border-radius: 8px; text-align: center; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'"><div style="font-size: 24px; margin-bottom: 8px;">✨</div><div style="font-weight: 600; margin-bottom: 4px;">Canva AI</div><div style="font-size: 12px; opacity: 0.9;">간편한 디자인</div></a><a href="https://reimagine.ai" target="_blank" style="display: block; padding: 15px; background: linear-gradient(135deg, #FF3CAC, #784BA0, #2B86C5); color: white; text-decoration: none; border-radius: 8px; text-align: center; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'"><div style="font-size: 24px; margin-bottom: 8px;">🌈</div><div style="font-weight: 600; margin-bottom: 4px;">재미나이</div><div style="font-size: 12px; opacity: 0.9;">Reimagine AI</div></a></div><div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;"><p style="color: #856404; font-size: 13px; line-height: 1.6;">💡 <strong>사용 팁:</strong> 위 프롬프트를 복사하여 원하시는 이미지 생성 AI 도구에 붙여넣으세요.</p></div><div style="margin-top: 15px; text-align: center;"><button onclick="copyPromptToClipboard()" style="padding: 12px 24px; background: #6B5D4F; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background 0.2s;" onmouseover="this.style.background='#8B7355'" onmouseout="this.style.background='#6B5D4F'">📋 프롬프트 복사하기</button><textarea id="promptTextArea" style="position: absolute; left: -9999px;">${result.thumbnailPrompt}</textarea></div></div>`;
+            
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function copyPromptToClipboard() {
+            const textarea = document.getElementById('promptTextArea');
+            if (!textarea) { alert('프롬프트를 찾을 수 없습니다.'); return; }
+            textarea.select(); 
+            textarea.setSelectionRange(0, 99999);
+            try { 
+                document.execCommand('copy'); 
+                alert('✅ 프롬프트가 복사되었습니다!'); 
+            } catch (err) { 
+                textarea.style.position = 'static'; 
+                textarea.style.width = '100%'; 
+                textarea.style.height = '150px'; 
+                alert('자동 복사에 실패했습니다. 아래 텍스트를 직접 복사해주세요.'); 
+            }
+        }
+        
+        async function regenerateOneLiner() {
+            if (!currentContent) { alert('먼저 콘텐츠를 분석해주세요!'); return; }
+            
+            document.getElementById('oneLinerText').innerHTML = '새로운 요약을 생성하고 있습니다...';
+            
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        content: currentContent,
+                        options: currentOptions,
+                        action: 'regenerateOneLiner'
+                    })
+                });
+                
+                const result = await response.json();
+                document.getElementById('oneLinerText').innerHTML = `"${result.oneLiner}"`;
+            } catch (error) {
+                console.error('Error:', error);
+                alert('요약 재생성 중 오류가 발생했습니다.');
+            }
+        }
+        
+        async function regenerateTitles() {
+            if (!currentContent) { alert('먼저 콘텐츠를 분석해주세요!'); return; }
+            
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+            await performAnalysis(currentContent, currentOptions);
+        }
+    </script>
+</body>
+</html>

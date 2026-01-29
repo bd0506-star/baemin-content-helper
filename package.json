@@ -1,0 +1,12 @@
+{
+  "name": "baemin-content-helper",
+  "version": "1.0.0",
+  "description": "배민외식업광장 콘텐츠 검수 & 제목 추천 봇",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
